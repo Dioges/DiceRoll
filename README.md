@@ -22,12 +22,3 @@ npx serve .
 # ou
 python -m http.server 8000
 ```
-
-## Deploy no Vercel
-
-1. Envie o repositório para o GitHub.
-2. No Vercel, **Add New → Project**, importe o repositório.
-3. Framework Preset: **Other**, sem build command, output directory `.` (padrão).
-4. Deploy.
-
-Ou pela CLI: `npx vercel` (e `npx vercel --prod` para produção).
