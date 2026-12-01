@@ -31,3 +31,7 @@ python -m http.server 8000
 4. Deploy.
 
 Ou pela CLI: `npx vercel` (e `npx vercel --prod` para produção).
+
+## Analytics
+
+O site usa o [Vercel Web Analytics](https://vercel.com/docs/analytics) via script em `index.html` (`/_vercel/insights/script.js`). Para ativar: painel do Vercel → projeto → aba **Analytics** → **Enable**. Os dados começam a aparecer depois do próximo deploy. Localmente o script dá 404 (a rota só existe no Vercel), o que é esperado.

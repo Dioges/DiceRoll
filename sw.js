@@ -17,6 +17,8 @@ self.addEventListener("activate", (e) => {
 // Rede primeiro (sempre pega a versão nova), cache como fallback offline
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET") return;
+  // Não interceptar o Vercel Analytics: script e eventos vão direto à rede
+  if (new URL(e.request.url).pathname.startsWith("/_vercel/")) return;
   e.respondWith(
     fetch(e.request)
       .then((res) => {
