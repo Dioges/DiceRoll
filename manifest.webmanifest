@@ -1,0 +1,12 @@
+{
+  "name": "DiceRoll — Rolador de Dados",
+  "short_name": "DiceRoll",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#14112b",
+  "theme_color": "#14112b",
+  "lang": "pt-BR",
+  "icons": [
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#14112b" />
+  <meta name="description" content="Rolador de dados de RPG: d4, d6, d8, d10, d12, d20 e d100." />
+  <title>DiceRoll — Rolador de Dados</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="app">
+    <header class="app-header">
+      <h1><span class="logo" aria-hidden="true">🎲</span> DiceRoll</h1>
+      <p class="subtitle">Escolha o dado, a quantidade e role!</p>
+    </header>
+
+    <section class="panel" aria-labelledby="dice-label">
+      <h2 id="dice-label" class="panel-title">Tipo de dado</h2>
+      <div class="dice-picker" id="dicePicker" role="radiogroup" aria-labelledby="dice-label"></div>
+    </section>
+
+    <section class="panel controls">
+      <div class="control">
+        <span class="panel-title" id="qty-label">Quantidade</span>
+        <div class="stepper" role="group" aria-labelledby="qty-label">
+          <button type="button" class="step" data-target="qty" data-delta="-1" aria-label="Diminuir quantidade">−</button>
+          <output id="qty" aria-live="polite">1</output>
+          <button type="button" class="step" data-target="qty" data-delta="1" aria-label="Aumentar quantidade">+</button>
+        </div>
+      </div>
+      <div class="control">
+        <span class="panel-title" id="mod-label">Modificador</span>
+        <div class="stepper" role="group" aria-labelledby="mod-label">
+          <button type="button" class="step" data-target="mod" data-delta="-1" aria-label="Diminuir modificador">−</button>
+          <output id="mod" aria-live="polite">+0</output>
+          <button type="button" class="step" data-target="mod" data-delta="1" aria-label="Aumentar modificador">+</button>
+        </div>
+      </div>
+    </section>
+
+    <button type="button" class="roll-btn" id="rollBtn">
+      Rolar <span id="notation">1d20</span>
+    </button>
+
+    <section class="panel results" aria-live="polite" aria-atomic="true">
+      <div class="total-wrap">
+        <span class="total-label">Total</span>
+        <span class="total" id="total">—</span>
+        <span class="breakdown" id="breakdown">Toque em “Rolar” ou pressione Espaço</span>
+      </div>
+      <div class="tray" id="tray"></div>
+    </section>
+
+    <section class="panel history">
+      <div class="history-head">
+        <h2 class="panel-title">Histórico</h2>
+        <button type="button" class="link-btn" id="clearHistory">Limpar</button>
+      </div>
+      <ol class="history-list" id="historyList"></ol>
+    </section>
+
+    <footer class="app-footer">Resultados gerados com aleatoriedade criptográfica do navegador.</footer>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
