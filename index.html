@@ -46,12 +46,17 @@
     </button>
 
     <section class="panel results" aria-live="polite" aria-atomic="true">
+      <div class="tray" id="tray"></div>
       <div class="total-wrap">
-        <span class="total-label">Total</span>
-        <span class="total" id="total">—</span>
+        <span class="total-label">Resultado</span>
         <span class="breakdown" id="breakdown">Toque em “Rolar” ou pressione Espaço</span>
       </div>
-      <div class="tray" id="tray"></div>
+      <div class="result-wrap" id="resultWrap" hidden>
+        <div class="table-scroll">
+          <table class="result-table" id="resultTable"></table>
+        </div>
+        <button type="button" class="copy-btn" id="copyBtn">📋 Copiar dados</button>
+      </div>
     </section>
 
     <section class="panel history">

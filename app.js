@@ -28,8 +28,8 @@
   const $ = (id) => document.getElementById(id);
   const els = {
     picker: $("dicePicker"), qty: $("qty"), mod: $("mod"), roll: $("rollBtn"),
-    notation: $("notation"), total: $("total"), breakdown: $("breakdown"),
-    tray: $("tray"), history: $("historyList"), clear: $("clearHistory"),
+    notation: $("notation"), breakdown: $("breakdown"),
+    tray: $("tray"), resultWrap: $("resultWrap"), resultTable: $("resultTable"), copy: $("copyBtn"), history: $("historyList"), clear: $("clearHistory"),
   };
 
   // ---------- Utilitários ----------
@@ -88,8 +88,7 @@
 
     const { sides, qty, mod } = state;
     const results = Array.from({ length: qty }, () => randInt(sides));
-    const sum = results.reduce((a, b) => a + b, 0);
-    const total = sum + mod;
+    const finals = results.map((v) => v + mod);
 
     if (navigator.vibrate) navigator.vibrate(25);
 
@@ -110,8 +109,8 @@
     const shuffle = duration
       ? setInterval(() => valueEls.forEach((v) => (v.textContent = randInt(sides))), 60)
       : null;
-    els.total.textContent = "…";
     els.breakdown.textContent = "Rolando…";
+    els.resultWrap.hidden = true;
 
     setTimeout(() => {
       if (shuffle) clearInterval(shuffle);
@@ -121,27 +120,17 @@
         if (sides > 2 && value === sides) el.classList.add("max");
         if (sides > 2 && value === 1) el.classList.add("min");
       });
-      showTotal(results, sum, total);
-      addHistory({ n: notation(qty, sides, mod), r: results, t: total, s: sides });
+      showResults(results, finals, mod, sides);
+      addHistory({ n: notation(qty, sides, mod), r: finals, s: sides });
       state.rolling = false;
       els.roll.disabled = false;
     }, duration);
   }
 
-  function showTotal(results, sum, total) {
-    els.total.textContent = total;
-    els.total.classList.remove("pop");
-    void els.total.offsetWidth; // reinicia a animação
-    els.total.classList.add("pop");
-
-    const parts = [];
-    if (results.length > 1) parts.push(`[${results.join(" + ")}] = ${sum}`);
-    else parts.push(`Rolou ${sum}`);
-    if (state.mod) parts.push(`${state.mod > 0 ? "+" : "−"} ${Math.abs(state.mod)} = ${total}`);
-    if (results.length > 1) {
-      parts.push(`· maior ${Math.max(...results)} · menor ${Math.min(...results)}`);
-    }
-    els.breakdown.textContent = parts.join(" ");
+  // Mostra o resultado de cada dado (com o modificador aplicado em cada um)
+  function showResults(results, finals, mod, sides) {
+    els.breakdown.textContent = "";
+    renderResultTable(results, finals, mod, sides);
 
     // Crítico/falha no d20 único
     const old = els.tray.parentElement.querySelector(".crit");
@@ -154,6 +143,97 @@
       els.breakdown.after(c);
     }
   }
+
+  // ---------- Tabela de resultados ----------
+  const stats = (arr) => ({
+    max: Math.max(...arr),
+    min: Math.min(...arr),
+    sum: arr.reduce((a, b) => a + b, 0),
+  });
+  const COPY_LABEL = "📋 Copiar dados";
+  const COPY_LABEL_SHORT = "📋";
+
+  function renderResultTable(results, finals, mod, sides) {
+    const natClass = (v) => (sides > 2 && v === sides ? "nat-max" : sides > 2 && v === 1 ? "nat-min" : "");
+
+    // Linhas: "Dado" e, se houver modificador, "Dado + Modificador"
+    const lines = [{ label: "Dado", vals: results, nat: true, cls: "" }];
+    if (mod) {
+      lines.push({
+        label: `Dado + Modificador <span class="mod-tag">${fmtMod(mod)}</span>`,
+        vals: finals, nat: false, cls: "row-mod",
+      });
+    }
+
+    const head = `<tr>
+        <th scope="col" class="corner"></th>
+        ${results.map((_, i) => `<th scope="col">#${i + 1}</th>`).join("")}
+        <th scope="col" class="stat first-stat">Maior</th>
+        <th scope="col" class="stat">Menor</th>
+        <th scope="col" class="stat sum">Soma</th>
+        ${mod ? '<th scope="col" class="copy-col"><span class="sr-only">Copiar</span></th>' : ""}
+      </tr>`;
+
+    const body = lines.map((l) => {
+      const s = stats(l.vals);
+      return `<tr class="${l.cls}">
+        <th scope="row">${l.label}</th>
+        ${l.vals.map((v) => `<td class="${l.nat ? natClass(v) : ""}">${v}</td>`).join("")}
+        <td class="stat first-stat">${s.max}</td>
+        <td class="stat">${s.min}</td>
+        <td class="stat sum">${s.sum}</td>
+        ${mod ? `<td class="copy-col"><button type="button" class="copy-btn small icon-only" data-copy="${l.vals.join(" ")}" aria-label="Copiar dados: ${l.nat ? "Dado" : "Dado + Modificador"}" title="Copiar dados">${COPY_LABEL_SHORT}</button></td>` : ""}
+      </tr>`;
+    }).join("");
+
+    els.resultTable.innerHTML = `<thead>${head}</thead><tbody>${body}</tbody>`;
+    // Compacta a tabela conforme a quantidade de dados
+    els.resultTable.dataset.density = results.length > 12 ? "compact" : results.length > 6 ? "dense" : "normal";
+
+    // Sem modificador: botão único abaixo da tabela
+    els.copy.hidden = Boolean(mod);
+    els.copy.dataset.copy = results.join(" ");
+    resetCopyBtn(els.copy);
+    els.resultWrap.hidden = false;
+  }
+
+  async function copyText(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // Fallback para navegadores sem a Clipboard API (ou fora de HTTPS)
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch { ok = false; }
+      ta.remove();
+      return ok;
+    }
+  }
+
+  function resetCopyBtn(btn) {
+    clearTimeout(btn._timer);
+    btn.classList.remove("copied", "failed");
+    btn.textContent = btn.classList.contains("small") ? COPY_LABEL_SHORT : COPY_LABEL;
+  }
+
+  // Copia os valores puros de cada dado, separados por espaço
+  els.resultWrap.addEventListener("click", async (e) => {
+    const btn = e.target.closest(".copy-btn");
+    if (!btn || btn.dataset.copy == null) return;
+    const ok = await copyText(btn.dataset.copy);
+    resetCopyBtn(btn);
+    btn.classList.add(ok ? "copied" : "failed");
+    const small = btn.classList.contains("small");
+    btn.textContent = ok ? (small ? "✓" : "✓ Copiado!") : (small ? "✕" : "Falhou");
+    btn._timer = setTimeout(() => resetCopyBtn(btn), 1800);
+  });
 
   // ---------- Histórico ----------
   function loadHistory() {
@@ -181,7 +261,6 @@
       <li>
         <span class="h-not" style="color:${(DICE[h.s] || DICE[20]).color}">${h.n}</span>
         <span class="h-rolls">${h.r.join(", ")}</span>
-        <span class="h-total">${h.t}</span>
       </li>`).join("");
   }
 
