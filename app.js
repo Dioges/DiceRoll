@@ -182,7 +182,7 @@
         <td class="stat first-stat">${s.max}</td>
         <td class="stat">${s.min}</td>
         <td class="stat sum">${s.sum}</td>
-        ${mod ? `<td class="copy-col"><button type="button" class="copy-btn small icon-only" data-copy="${l.vals.join(" ")}" aria-label="Copiar dados: ${l.nat ? "Dado" : "Dado + Modificador"}" title="Copiar dados">${COPY_LABEL_SHORT}</button></td>` : ""}
+        ${mod ? `<td class="copy-col"><button type="button" class="copy-btn small icon-only" data-copy="${results.length}d${sides} ${l.vals.join(" ")}" aria-label="Copiar dados: ${l.nat ? "Dado" : "Dado + Modificador"}" title="Copiar dados">${COPY_LABEL_SHORT}</button></td>` : ""}
       </tr>`;
     }).join("");
 
@@ -192,7 +192,7 @@
 
     // Sem modificador: botão único abaixo da tabela
     els.copy.hidden = Boolean(mod);
-    els.copy.dataset.copy = results.join(" ");
+    els.copy.dataset.copy = `${results.length}d${sides} ${results.join(" ")}`;
     resetCopyBtn(els.copy);
     els.resultWrap.hidden = false;
   }
